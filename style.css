@@ -1,0 +1,45 @@
+/* ree’s tracker: motion & micro-interaction (opsional, aman dihapus) */
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes popmb{from{transform:scale(.88)}to{transform:scale(1.04)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+/* masuk halaman / ganti tab */
+.entering .dh2{animation:slidein .45s cubic-bezier(.2,.8,.2,1) both}
+.entering .hc{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms + 80ms)}
+.entering .sc,.entering .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.entering .sc:nth-child(2){animation-delay:.06s}.entering .sc:nth-child(3){animation-delay:.12s}
+.entering .card:nth-child(n+2){animation-delay:.05s}.entering .card:nth-child(n+4){animation-delay:.1s}.entering .card:nth-child(n+7){animation-delay:.15s}.entering .card:nth-child(n+11){animation-delay:.2s}.entering .card:nth-child(n+16){animation-delay:.26s}
+.entering .mp,.entering .cal,.entering .eb{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.entering .bar i{transform-origin:left;animation:grow .8s .25s cubic-bezier(.2,.8,.2,1) both}
+/* tab, chip, tombol */
+.tab,.c1,.c2,.mo,.bk1,.b2,.btn2,.qb,.pl,.hi button,.cd,.hq{transition:background .2s,color .2s,transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .2s}
+.tab.on{animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.c1.on,.c2.on,.mo.on{animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
+button:active:not(.tab):not(.mb){transform:scale(.94)}
+.cd:active{transform:scale(.88)}
+/* kartu dashboard & kartu isi */
+.hc,.card{transition:transform .22s cubic-bezier(.3,1.4,.5,1),box-shadow .22s}
+@media(hover:hover){
+.hc:hover{transform:translate(-2px,-3px);box-shadow:5px 6px 0 var(--ink)}
+.card:hover{transform:translateY(-3px);box-shadow:3px 5px 0 var(--ink)}
+.hi button:hover{background:var(--ink);color:#f4efe7}
+.mb:hover span{animation:wiggle .5s}
+}
+.hc:active{transform:translate(1px,1px);box-shadow:0 0 0 var(--ink)}
+.card:active{transform:scale(.97)}
+.hc:focus-visible{outline:3px solid var(--sb);outline-offset:3px}
+/* mood */
+.mb{transition:transform .2s cubic-bezier(.3,1.5,.5,1),background .2s}
+.mb.on{animation:popmb .35s cubic-bezier(.3,1.5,.5,1)}
+/* FAB */
+.fab{transition:transform .25s cubic-bezier(.3,1.5,.5,1),box-shadow .2s;animation:pop .6s .3s cubic-bezier(.3,1.5,.5,1) both}
+.fab:hover{transform:scale(1.08) rotate(90deg)}.fab:active{transform:scale(.9) rotate(90deg)}
+/* bottom sheet */
+#bd.open{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#sh.open #sb>*{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+#sh.open #sb>*:nth-child(2){animation-delay:.04s}#sh.open #sb>*:nth-child(3){animation-delay:.08s}#sh.open #sb>*:nth-child(4){animation-delay:.12s}#sh.open #sb>*:nth-child(n+5){animation-delay:.16s}
+/* toast */
+#ts{transition:opacity .25s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
