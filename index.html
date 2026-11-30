@@ -159,9 +159,27 @@ main.enter .bar i{transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2
 .hrow{margin-top:auto;padding-top:6px;border-top:1px dashed var(--ln);align-items:baseline}
 .hrow em:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
+<style>
+#tabs{display:none!important}
+#bkb{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bg)}
+.hm #bkb{display:none}
+.bkbtn{border:2px solid var(--ink);background:var(--ink);color:#f4efe7;border-radius:99px;padding:8px 16px;font:600 13px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.bkbtn:active{transform:scale(.93)}
+#bkt{font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:900px){#bkb{padding:12px 28px}}
+</style>
+<style>
+/* teks kartu dashboard turun ke baris berikutnya, tidak dipotong */
+.htt,.hsub,.hrow em{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.hsub{display:block;-webkit-line-clamp:unset;min-height:0;max-height:none}
+.hrow{align-items:flex-start;gap:10px}
+.hrow em:first-child{flex:1 1 auto;min-width:0}
+.hrow em:last-child{flex:0 1 auto;max-width:48%;text-align:right}
+</style>
 </head><body>
 <header class="hd"><h1>ree’s tracker</h1><p id="dt"></p><div class="bk"><button class="bk1" id="ex">💾 Cadangkan</button><button class="bk1" id="im">📥 Pulihkan</button></div></header>
 <nav class="tabs" id="tabs"></nav>
+<div id="bkb"><button class="bkbtn" id="back">← Back</button><b id="bkt"></b></div>
 <main><section id="home"></section><section class="sm" id="sum"></section><div id="tools"></div><div id="mood"></div><div id="list"></div></main>
 <button class="fab" id="fab" aria-label="Tambah data">+</button>
 <div id="bd"></div><div id="sh" role="dialog" aria-modal="true"><div id="grab"><i></i><h2 id="st"></h2></div><div id="sb"></div></div>
@@ -250,7 +268,8 @@ function home(){document.body.classList.add('hm');scrollTo(0,0);
   return `<button class="hcard" style="--tg:${HC[k][0]};--i:${n}" data-go="${k}"><i class="hbar"></i><div class="hbd"><span class="htag">${HC[k][1]}</span><b class="htt">${esc(M[k].tab)} tracker</b><span class="hsub">${esc(sub)}</span><span class="hic">${ic}</span><span class="hdue">Terbaru</span><span class="hrow"><em>${esc(l[0])}</em><em>${esc(l[1])}</em></span></div></button>`}).join('')}</div>`;
  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k=='home'))}
 addEventListener('popstate',()=>{shut();home()});
-function go(k){document.body.classList.remove('hm');try{if(history.state!=='t')history.pushState('t','')}catch(e){}cur=k;const c=M[k],r=document.documentElement.style;r.setProperty('--m',c.c);r.setProperty('--ms',c.s);
+$('#back').onclick=()=>{try{if(history.state==='t')return history.back()}catch(e){}shut();home()};
+function go(k){document.body.classList.remove('hm');try{if(history.state!=='t')history.pushState('t','')}catch(e){}cur=k;$('#bkt').textContent=M[k].tab+' tracker';const c=M[k],r=document.documentElement.style;r.setProperty('--m',c.c);r.setProperty('--ms',c.s);
  $$('.tab').forEach(t=>{const on=t.dataset.k==k;t.classList.toggle('on',on);if(on)t.scrollIntoView({inline:'center',block:'nearest'})});
  $('#tools').innerHTML=`<input class="sb2" id="q" type="search" placeholder="${c.ph}" value="${esc(qs[k]||'')}" aria-label="Cari"><div class="ch">${c.ch.map(a=>`<button class="c1${fl[k]==a[0]?' on':''}" data-f="${a[0]}">${esc(a[1])}</button>`).join('')}</div>${c.ch2?`<div class="ch" style="padding-top:0">${c.ch2.map(a=>`<button class="c2${ft[k]==a[0]?' on':''}" data-t="${esc(a[0])}">${esc(a[1])}</button>`).join('')}</div>`:''}`;draw();scrollTo(0,0);enter()}
 const idb=new Promise(r=>{try{const q=indexedDB.open('lifeloop-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
