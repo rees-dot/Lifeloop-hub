@@ -181,6 +181,37 @@ main.enter .bar i{transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2
 .mv button{width:34px;height:34px;padding:0;line-height:1;font-size:13px;color:var(--ink);background:var(--cd);border:2px solid var(--ink);border-radius:10px;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .2s}
 .mv button:active{background:var(--ink);color:#f4efe7;transform:scale(.9)}
 </style>
+<style>
+body[data-t=book] #sum{display:none}
+body[data-t=book] main{display:flex;flex-direction:column}
+body[data-t=book] #mood{order:1}body[data-t=book] #tools{order:2}body[data-t=book] #list{order:3}
+.bkc{background:var(--cd);border:2px solid var(--ink);border-radius:20px;box-shadow:var(--hard);padding:14px;margin-bottom:14px}
+.bkc.st{background:var(--sb);color:#26323f}
+.by{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.bsel{border:2px solid var(--ink);background:var(--cd);color:var(--tx);border-radius:99px;padding:8px 14px;font:600 13px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace}
+.bm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.bm::-webkit-scrollbar{display:none}
+.bmo{flex:none;border:2px solid var(--ink);background:transparent;color:var(--tx);border-radius:99px;padding:6px 12px;font:500 12px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.bmo.on{background:var(--ink);color:#f4efe7}
+.cr{display:grid;grid-template-columns:62px minmax(0,1fr) 54px;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px dashed var(--ln)}
+.cv{width:62px;aspect-ratio:3/4;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.cv .ph span{font-size:22px}
+.cm{display:grid;gap:3px;min-width:0}.cm b{font-size:13px;overflow-wrap:anywhere}.cm small{color:var(--mu);font-size:10.5px}
+.pr2{display:flex;justify-content:space-between;font-size:11px}
+.ring{--p:0;position:relative;width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--ink) calc(var(--p)*1%),rgba(38,50,63,.15) 0);display:grid;place-items:center}
+.ring::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--cd)}.ring b{position:relative;z-index:1;font-size:11px}
+.st .ring::after{background:var(--sb)}
+.br{grid-column:1/-1;display:flex;gap:8px}
+.bg1{border:2px solid var(--ink);background:var(--cd);color:var(--tx);border-radius:12px;padding:9px 12px;font:600 12px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;cursor:pointer;flex:1;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.bg1.dk{background:var(--ink);color:#f4efe7}.bg1.sq{flex:0 0 44px;padding:9px 0}.bg1:active{transform:scale(.94)}
+.by>.bg1{flex:none}
+.lb{font-size:11px;font-weight:700;letter-spacing:2px}
+.bn{display:flex;align-items:baseline;gap:10px;margin:4px 0 12px}.bn b{font-size:46px;line-height:1}.bn i{font-style:normal;font-size:13px}
+.bs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bs>div{background:rgba(255,255,255,.55);border-radius:12px;padding:10px;display:grid;gap:2px}.bs b{font-size:14px}.bs small{font-size:9.5px;line-height:1.3}
+.gl{display:flex;align-items:center;gap:14px}.gl>div:last-child{display:grid;gap:4px;min-width:0}.gb{font-size:15px}.gl small{font-size:11px}
+.ring.big,.gl .ring{width:72px;height:72px}.gl .ring::after{inset:8px}
+.shl{margin:6px 0 10px;font-size:16px;color:var(--ink)}
+@media(min-width:900px){body[data-t=book] #mood{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}body[data-t=book] #mood>.shl{grid-column:1/-1}}
+</style>
 </head><body>
 <header class="hd"><h1>ree’s tracker</h1><p id="dt"></p><div class="bk"><button class="bk1" id="ex">💾 Cadangkan</button><button class="bk1" id="im">📥 Pulihkan</button></div></header>
 <nav class="tabs" id="tabs"></nav>
@@ -232,6 +263,7 @@ const fl={habit:'all',anime:'all',movie:'all',book:'all',wish:'all',mood:'all',e
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.anime)S={anime:SEED.anime,movie:[],wish:SEED.wish,mood:[],event:SEED.event,cf:SEED.cf};
 if(!S.book)S.book=[];
+if(!S.goal)S.goal={};
 if(!S.habit)S.habit=[];
 if(!S.cf){S.cf=SEED.cf;S.event=S.event.concat(SEED.event)}
 if((S.v||0)<3){S.event=[];S.cf=[];S.v=3}
@@ -259,9 +291,30 @@ function moodSave(){const n=$('#mn').value.trim(),te=todayE();if(te){te.mood=mSe
 const curEd=()=>S.cf.find(e=>e.id==edSel)||S.cf[S.cf.length-1];
 const cdText=e=>{if(!e.date)return e.name+': tanggal belum diatur';const d=Math.round((new Date(e.date+'T00:00')-new Date(ymd(new Date())+'T00:00'))/864e5);return d>0?'H-'+d+' menuju '+e.name:d==0?e.name+' hari ini! 🎉':e.name+' sudah lewat'};
 const edUI=()=>{const e=curEd();return `<div class="eb"><div class="ch">${S.cf.map(x=>`<button class="c1${x.id==e.id?' on':''}" data-ed="${x.id}">${esc(x.name)}</button>`).join('')}<button class="c1" data-nw="1" style="border-style:dashed">＋ CF berikutnya</button></div><div class="cdn"><b>${esc(cdText(e))}</b><button class="qb" data-ed2="${e.id}">Atur CF</button></div></div>`};
+let bkY='all',bkM=0;
+const ddf=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5),bkGy=()=>bkY=='all'?new Date().getFullYear():+bkY;
+const bkYears=()=>{const y=new Set([new Date().getFullYear()]);S.book.forEach(x=>{if(x.end)y.add(+x.end.slice(0,4))});return[...y].sort((a,b)=>b-a)};
+const bkDone=()=>S.book.filter(x=>x.status=='done'&&(bkY=='all'||(x.end&&x.end.slice(0,4)==bkY))&&(!bkM||(x.end&&+x.end.slice(5,7)==bkM)));
+function bookUI(){const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],dn=bkDone(),pg=dn.reduce((s,x)=>s+(+x.total||0),0),dv=dn.filter(x=>x.start&&x.end).map(x=>Math.max(0,ddf(x.start,x.end))),av=dv.length?Math.round(dv.reduce((s,v)=>s+v,0)/dv.length):null,rt=dn.filter(x=>x.rating),ar=rt.length?(rt.reduce((s,x)=>s+x.rating,0)/rt.length).toFixed(1):'–',
+ gy=bkGy(),goal=+(S.goal||{})[gy]||0,gd=S.book.filter(x=>x.status=='done'&&x.end&&+x.end.slice(0,4)==gy).length,gp=goal?Math.round(gd/goal*100):0,rd=S.book.filter(x=>x.status=='reading'),
+ lbl=bkY=='all'&&!bkM?'SEMUA WAKTU':((bkM?MN[bkM-1]+' ':'')+(bkY=='all'?'':bkY)).toUpperCase(),today=ymd(new Date());
+ const row=x=>{const pc=x.total?Math.min(100,Math.round((x.ep||0)/x.total*100)):0;return `<div class="cr" data-id="${x.id}"><div class="cv">${pic(x)}</div><div class="cm"><b>${esc(x.title)}</b><small>${x.start?'Hari '+(ddf(x.start,today)+1)+' · ':''}${esc(x.author||x.type||'')}</small><div class="pr2"><span>Hal ${x.ep||0} dari ${x.total||'?'}</span><span>${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div></div><div class="ring" style="--p:${pc}"><b>${pc}%</b></div><div class="br"><button class="bg1" data-bk="prog" data-id="${x.id}">Update progress</button><button class="bg1 dk" data-bk="fin" data-id="${x.id}">✓ Selesai</button><button class="bg1 sq" data-bk="edit" data-id="${x.id}" aria-label="Edit">✎</button></div></div>`};
+ return `<div class="bkc"><div class="by"><select id="bky" class="bsel"><option value="all">Semua tahun</option>${bkYears().map(y=>`<option value="${y}"${String(y)==bkY?' selected':''}>${y}</option>`).join('')}</select><span class="chip">📚 ${S.book.length} buku</span></div><div class="bm"><button class="bmo${bkM?'':' on'}" data-bk="mon" data-v="0">Semua</button>${MN.map((m,i)=>`<button class="bmo${bkM==i+1?' on':''}" data-bk="mon" data-v="${i+1}">${m}</button>`).join('')}</div></div>
+<div class="bkc"><div class="by"><b>📖 Sedang dibaca</b><span class="chip">${rd.length}</span></div>${rd.length?rd.map(row).join(''):'<p class="em">Belum ada buku yang sedang dibaca. Ubah statusnya lewat tombol +.</p>'}</div>
+<div class="bkc st"><small class="lb">${lbl}</small><div class="bn"><b>${dn.length}</b><i>buku selesai dibaca</i></div><div class="bs"><div><b>${pg.toLocaleString('id-ID')}</b><small>halaman</small></div><div><b>${av==null?'–':av+' hari'}</b><small>rata-rata per buku</small></div><div><b>${ar}</b><small>rata-rata rating ★</small></div></div>
+<div class="by" style="margin-top:14px"><b>🎯 Target baca ${gy}</b><button class="bg1" data-bk="goal">${goal?'Edit':'Atur target'}</button></div><div class="gl"><div class="ring" style="--p:${Math.min(100,gp)}"><b>${gp}%</b></div><div><b class="gb">${gd} dari ${goal||'?'} buku</b><small>${!goal?'Belum ada target tahun ini':gd>=goal?'🎉 Target tercapai!'+(gd>goal?' +'+(gd-goal)+' lebih':''):(goal-gd)+' buku lagi untuk mencapai target'}</small></div></div></div>
+<h3 class="shl">📚 Rak buku</h3>`}
+function bkAct(b){const a=b.dataset.bk,gy=bkGy();
+ if(a=='mon'){bkM=+b.dataset.v;return draw()}
+ if(a=='goal'){ctx=null;sheet('Target baca '+gy,`<div class="f"><span>Jumlah buku target tahun ${gy}</span><input id="bkg" type="number" inputmode="numeric" min="0" value="${+(S.goal||{})[gy]||''}"></div><div class="ft"><button class="b2" data-x="back">Batal</button><button class="b2 pr" id="bkk">Simpan</button></div>`);return $('#bkk').onclick=()=>{S.goal=S.goal||{};S.goal[gy]=+$('#bkg').value||0;save();shut();draw();toast('Target disimpan')}}
+ const x=S.book.find(y=>y.id==b.dataset.id);if(!x)return;
+ if(a=='edit')return form('book',x.id);
+ if(a=='fin'){x.status='done';if(x.total)x.ep=x.total;x.end=ymd(new Date());save();draw();return toast('Selesai dibaca! 🎉')}
+ if(a=='prog'){ctx=null;sheet('Update progress',`<div class="f"><span>Halaman saat ini (dari ${x.total||'?'})</span><input id="bkp" type="number" inputmode="numeric" min="0" value="${x.ep||0}"></div><div class="ft"><button class="b2" data-x="back">Batal</button><button class="b2 pr" id="bks">Simpan</button></div>`);$('#bks').onclick=()=>{x.ep=+$('#bkp').value||0;if(x.total&&x.ep>=x.total)x.ep=x.total;save();shut();draw();toast('Progress diperbarui')}}}
+document.addEventListener('change',e=>{if(e.target.id=='bky'){bkY=e.target.value;draw()}});
 function list(){const c=M[cur],q=(qs[cur]||'').toLowerCase(),ed=cur=='event'?curEd():null;let a=S[cur].filter(x=>c.fl(x,fl[cur])&&(!ed||x.ev==ed.name)&&(!c.k2||ft[cur]=='all'||x[c.k2]==ft[cur])&&String(c.q(x)).toLowerCase().includes(q));if(cur=='mood')a.sort((p,q)=>q.date.localeCompare(p.date));
  $('#list').className=c.g?'g':'l';$('#list').innerHTML=a.length?a.map(R[cur]).join(''):`<p class="em" style="grid-column:1/-1">${S[cur].length?'Tidak ada hasil. Coba kata kunci atau filter lain.':'Belum ada data. Tap + untuk menambah.'}</p>`}
-function draw(){$('#sum').innerHTML=SM[cur]().map(s=>`<div class="sc"><span${[...String(s[0])].length>3?' style="font-size:11px;white-space:nowrap"':''}>${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('');$('#mood').innerHTML=cur=='mood'?moodUI():cur=='event'?edUI():'';if(cur=='mood')calDraw();list()}
+function draw(){$('#sum').innerHTML=cur=='book'?'':SM[cur]().map(s=>`<div class="sc"><span${[...String(s[0])].length>3?' style="font-size:11px;white-space:nowrap"':''}>${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('');$('#mood').innerHTML=cur=='mood'?moodUI():cur=='book'?bookUI():cur=='event'?edUI():'';if(cur=='mood')calDraw();list()}
 const enter=()=>{const m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')};
 const HC={mood:['#6b8197','harian'],habit:['#5f8f74','rutinitas'],book:['#b58a6b','bacaan'],anime:['#b97c92','tontonan'],movie:['#8a7fb5','tontonan'],wish:['#a99a5e','impian'],event:['#5f7fa8','acara']};
 const fd=d=>String(d||'').slice(5).split('-').reverse().join('/');
@@ -274,7 +327,7 @@ function home(){document.body.classList.add('hm');scrollTo(0,0);
  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k=='home'))}
 addEventListener('popstate',()=>{shut();home()});
 $('#back').onclick=()=>{try{if(history.state==='t')return history.back()}catch(e){}shut();home()};
-function go(k){document.body.classList.remove('hm');try{if(history.state!=='t')history.pushState('t','')}catch(e){}cur=k;$('#bkt').textContent=M[k].tab+' tracker';const c=M[k],r=document.documentElement.style;r.setProperty('--m',c.c);r.setProperty('--ms',c.s);
+function go(k){document.body.classList.remove('hm');try{if(history.state!=='t')history.pushState('t','')}catch(e){}cur=k;document.body.dataset.t=k;$('#bkt').textContent=M[k].tab+' tracker';const c=M[k],r=document.documentElement.style;r.setProperty('--m',c.c);r.setProperty('--ms',c.s);
  $$('.tab').forEach(t=>{const on=t.dataset.k==k;t.classList.toggle('on',on);if(on)t.scrollIntoView({inline:'center',block:'nearest'})});
  $('#tools').innerHTML=`<input class="sb2" id="q" type="search" placeholder="${c.ph}" value="${esc(qs[k]||'')}" aria-label="Cari"><div class="ch">${c.ch.map(a=>`<button class="c1${fl[k]==a[0]?' on':''}" data-f="${a[0]}">${esc(a[1])}</button>`).join('')}</div>${c.ch2?`<div class="ch" style="padding-top:0">${c.ch2.map(a=>`<button class="c2${ft[k]==a[0]?' on':''}" data-t="${esc(a[0])}">${esc(a[1])}</button>`).join('')}</div>`:''}`;draw();scrollTo(0,0);enter()}
 const idb=new Promise(r=>{try{const q=indexedDB.open('lifeloop-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
@@ -306,6 +359,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(t.closest('[data-nw]'))return form('cf');
  if(b=t.closest('[data-ed2]'))return detail('cf',b.dataset.ed2);
  if(b=t.closest('[data-go]'))return go(b.dataset.go);
+ if(b=t.closest('[data-bk]'))return bkAct(b);
  if(b=t.closest('.tab'))return b.dataset.k=='home'?home():go(b.dataset.k);
  if(b=t.closest('.c2')){ft[cur]=b.dataset.t;$$('.c2').forEach(c=>c.classList.toggle('on',c==b));return list()}
  if(b=t.closest('.c1')){fl[cur]=b.dataset.f;$$('.c1').forEach(c=>c.classList.toggle('on',c==b));return list()}
