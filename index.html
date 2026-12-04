@@ -51,6 +51,7 @@ const KEY='lifeloop-hub-v1';let S=null,cur='anime',mSel='senang',cm=new Date(new
 const fl={habit:'all',anime:'all',movie:'all',book:'all',wish:'all',mood:'all',event:'all'},ft={anime:'all',movie:'all',book:'all',wish:'all'},qs={};
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.anime)S={anime:SEED.anime,movie:[],wish:SEED.wish,mood:[],event:SEED.event,cf:SEED.cf};
+if((S.hv||0)<1){S.habit=[];S.hv=1}
 if(!S.book)S.book=[];
 if(!S.goal)S.goal={};
 if(!S.habit)S.habit=[];
