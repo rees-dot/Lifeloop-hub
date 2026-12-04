@@ -212,11 +212,33 @@ body[data-t=book] #mood{order:1}body[data-t=book] #tools{order:2}body[data-t=boo
 .shl{margin:6px 0 10px;font-size:16px;color:var(--ink)}
 @media(min-width:900px){body[data-t=book] #mood{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}body[data-t=book] #mood>.shl{grid-column:1/-1}}
 </style>
+<style>
+textarea{line-height:1.5;padding:12px 14px;min-height:110px;overflow:hidden}
+</style>
+<style>
+#rek{margin:6px 0 14px}
+.hm #rek{display:none}
+.rkh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px}
+.rkh b{font-size:15px;color:var(--ink)}
+.rkr{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rkr::-webkit-scrollbar{display:none}
+.rk{flex:none;width:118px;scroll-snap-align:start;display:grid;gap:6px;text-align:left;padding:0 0 10px;font:inherit;color:var(--tx);background:var(--cd);border:2px solid var(--ink);border-radius:16px;box-shadow:var(--hard);overflow:hidden;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.rk:active{transform:scale(.95)}
+.rkp{aspect-ratio:3/4;border-bottom:2px solid var(--ink);overflow:hidden}.rkp img{width:100%;height:100%;object-fit:cover;display:block}
+.rk b{font-size:11.5px;line-height:1.3;padding:0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rk small{font-size:10px;color:var(--mu);padding:0 10px}
+@media(min-width:900px){.rk{width:150px}}
+</style>
+<style>
+.rkx{display:flex;align-items:center;gap:8px}
+.rfb{border:2px solid var(--ink);background:var(--cd);color:var(--tx);border-radius:99px;padding:6px 12px;font:600 12px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.rfb:active{transform:rotate(-20deg) scale(.92);background:var(--ink);color:#f4efe7}
+</style>
 </head><body>
 <header class="hd"><h1>ree’s tracker</h1><p id="dt"></p><div class="bk"><button class="bk1" id="ex">💾 Cadangkan</button><button class="bk1" id="im">📥 Pulihkan</button></div></header>
 <nav class="tabs" id="tabs"></nav>
 <div id="bkb"><button class="bkbtn" id="back">← Back</button><b id="bkt"></b></div>
-<main><section id="home"></section><section class="sm" id="sum"></section><div id="tools"></div><div id="mood"></div><div id="list"></div></main>
+<main><section id="home"></section><section class="sm" id="sum"></section><div id="rek"></div><div id="tools"></div><div id="mood"></div><div id="list"></div></main>
 <button class="fab" id="fab" aria-label="Tambah data">+</button>
 <div id="bd"></div><div id="sh" role="dialog" aria-modal="true"><div id="grab"><i></i><h2 id="st"></h2></div><div id="sb"></div></div>
 <div id="ts" role="status"></div>
@@ -283,11 +305,11 @@ mood:()=>{const t=new Date(),ym=t.getFullYear()+'-'+p2(t.getMonth()+1),w=ymd(new
  return[['🗓️',S.mood.filter(x=>x.date.startsWith(ym)).length,'Check-in bulan ini'],[wk.length?MO[av>=4.5?1:av>=3.5?0:av>=2.5?2:av>=1.5?3:4][1]:'💭',wk.length?av.toFixed(1)+'/5':'–','Mood minggu ini'],['🏆',top?`<i style="font-style:normal;font-size:12px;white-space:nowrap">${MO.find(a=>a[0]==top)[1]}</i>`:'–','Paling sering']]},
 event:()=>{const e=curEd(),a=S.event.filter(x=>x.ev==e.name),sp=a.reduce((s,x)=>s+(+x.budget||0),0);return[['💰',rk(e.budget?e.budget-sp:sp),e.budget?'Sisa dari '+rk(e.budget):'Total belanja'],['📍',a.filter(x=>x.status=='sudah').length+'/'+a.length,'Sudah dituju'],['🛒',a.reduce((s,x)=>s+il(x),0),'Total incaran']]}};
 const todayE=()=>[...S.mood].reverse().find(x=>x.date==ymd(new Date()));
-function moodUI(){const te=todayE();if(te)mSel=te.mood;return `<div class="mp"><b>Gimana mood kamu hari ini?</b><div class="mg">${MO.map(m=>`<button class="mb${m[0]==mSel?' on':''}" data-m="${m[0]}"><span>${m[1]}</span>${m[2]}</button>`).join('')}</div><textarea class="sb2" id="mn" rows="2" placeholder="Cerita singkat: kenapa atau lagi ngapain?">${esc(te?te.note:'')}</textarea><button class="qb" id="ms" style="padding:11px">${te?'Perbarui check-in':'Simpan check-in'}</button></div><div class="cal" id="cal"></div>`}
+function moodUI(){return `<div class="mp"><b>Gimana mood kamu hari ini?</b><div class="mg">${MO.map(m=>`<button class="mb${m[0]==mSel?' on':''}" data-m="${m[0]}"><span>${m[1]}</span>${m[2]}</button>`).join('')}</div><textarea class="sb2" id="mn" rows="2" placeholder="Cerita singkat: kenapa atau lagi ngapain?"></textarea><button class="qb" id="ms" style="padding:11px">Simpan check-in</button></div><div class="cal" id="cal"></div>`}
 function calDraw(){const y=cm.getFullYear(),mo=cm.getMonth(),n=new Date(y,mo+1,0).getDate(),td=ymd(new Date());let h=`<div class="ch2"><button data-nv="-1" aria-label="Bulan sebelumnya">‹</button>${cm.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}<button data-nv="1" aria-label="Bulan berikutnya">›</button></div><div class="cg">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(d=>`<b>${d}</b>`).join('')}`+'<i></i>'.repeat((cm.getDay()+6)%7);
  for(let d=1;d<=n;d++){const k=y+'-'+p2(mo+1)+'-'+p2(d),e=[...S.mood].reverse().find(x=>x.date==k),m=e&&MO.find(a=>a[0]==e.mood);h+=`<button class="cd${k==td?' t':''}" data-d="${k}"><small>${d}</small>${m?`<span>${m[1]}</span>`:''}</button>`}
  $('#cal').innerHTML=h+'</div>'}
-function moodSave(){const n=$('#mn').value.trim(),te=todayE();if(te){te.mood=mSel;te.note=n}else S.mood.push({id:uid(),date:ymd(new Date()),mood:mSel,note:n});save();draw();toast('Check-in tersimpan 🌈')}
+function moodSave(){const n=$('#mn').value.trim();S.mood.push({id:uid(),date:ymd(new Date()),mood:mSel,note:n});save();draw();toast('Check-in tersimpan 🌈')}
 const curEd=()=>S.cf.find(e=>e.id==edSel)||S.cf[S.cf.length-1];
 const cdText=e=>{if(!e.date)return e.name+': tanggal belum diatur';const d=Math.round((new Date(e.date+'T00:00')-new Date(ymd(new Date())+'T00:00'))/864e5);return d>0?'H-'+d+' menuju '+e.name:d==0?e.name+' hari ini! 🎉':e.name+' sudah lewat'};
 const edUI=()=>{const e=curEd();return `<div class="eb"><div class="ch">${S.cf.map(x=>`<button class="c1${x.id==e.id?' on':''}" data-ed="${x.id}">${esc(x.name)}</button>`).join('')}<button class="c1" data-nw="1" style="border-style:dashed">＋ CF berikutnya</button></div><div class="cdn"><b>${esc(cdText(e))}</b><button class="qb" data-ed2="${e.id}">Atur CF</button></div></div>`};
@@ -304,6 +326,9 @@ function bookUI(){const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep
 <div class="bkc st"><small class="lb">${lbl}</small><div class="bn"><b>${dn.length}</b><i>buku selesai dibaca</i></div><div class="bs"><div><b>${pg.toLocaleString('id-ID')}</b><small>halaman</small></div><div><b>${av==null?'–':av+' hari'}</b><small>rata-rata per buku</small></div><div><b>${ar}</b><small>rata-rata rating ★</small></div></div>
 <div class="by" style="margin-top:14px"><b>🎯 Target baca ${gy}</b><button class="bg1" data-bk="goal">${goal?'Edit':'Atur target'}</button></div><div class="gl"><div class="ring" style="--p:${Math.min(100,gp)}"><b>${gp}%</b></div><div><b class="gb">${gd} dari ${goal||'?'} buku</b><small>${!goal?'Belum ada target tahun ini':gd>=goal?'🎉 Target tercapai!'+(gd>goal?' +'+(gd-goal)+' lebih':''):(goal-gd)+' buku lagi untuk mencapai target'}</small></div></div></div>
 <h3 class="shl">📚 Rak buku</h3>`}
+let recSeed=Math.random();
+const rh=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0);
+function recUI(){const a=S.anime.filter(x=>x.status=='plan').sort((p,q)=>rh(p.id+recSeed)-rh(q.id+recSeed));return `<div class="rkh"><b>✨ Rekomendasi</b><span class="rkx"><span class="chip">${a.length} belum ditonton</span><button class="rfb" data-rkr="1" aria-label="Acak ulang rekomendasi">🔄 Acak</button></span></div>`+(a.length?`<div class="rkr">${a.map(x=>`<button class="rk" data-rk="${x.id}"><div class="rkp">${pic(x)}</div><b>${esc(x.title)}</b><small>${esc(x.type||'')}${x.total&&x.type!='Movie'?' · '+x.total+' ep':''}</small></button>`).join('')}</div>`:'<p class="em">Belum ada anime di daftar Plan to Watch.</p>')}
 function bkAct(b){const a=b.dataset.bk,gy=bkGy();
  if(a=='mon'){bkM=+b.dataset.v;return draw()}
  if(a=='goal'){ctx=null;sheet('Target baca '+gy,`<div class="f"><span>Jumlah buku target tahun ${gy}</span><input id="bkg" type="number" inputmode="numeric" min="0" value="${+(S.goal||{})[gy]||''}"></div><div class="ft"><button class="b2" data-x="back">Batal</button><button class="b2 pr" id="bkk">Simpan</button></div>`);return $('#bkk').onclick=()=>{S.goal=S.goal||{};S.goal[gy]=+$('#bkg').value||0;save();shut();draw();toast('Target disimpan')}}
@@ -311,10 +336,13 @@ function bkAct(b){const a=b.dataset.bk,gy=bkGy();
  if(a=='edit')return form('book',x.id);
  if(a=='fin'){x.status='done';if(x.total)x.ep=x.total;x.end=ymd(new Date());save();draw();return toast('Selesai dibaca! 🎉')}
  if(a=='prog'){ctx=null;sheet('Update progress',`<div class="f"><span>Halaman saat ini (dari ${x.total||'?'})</span><input id="bkp" type="number" inputmode="numeric" min="0" value="${x.ep||0}"></div><div class="ft"><button class="b2" data-x="back">Batal</button><button class="b2 pr" id="bks">Simpan</button></div>`);$('#bks').onclick=()=>{x.ep=+$('#bkp').value||0;if(x.total&&x.ep>=x.total)x.ep=x.total;save();shut();draw();toast('Progress diperbarui')}}}
-document.addEventListener('change',e=>{if(e.target.id=='bky'){bkY=e.target.value;draw()}});
+document.addEventListener('change',e=>{if(e.target.id=='bky'){bkY=e.target.value;draw()}if(e.target.name=='type')mvToggle()});
+const mvToggle=()=>{const mv=$('#sb [name=type]');const isMv=!!mv&&mv.value=='Movie';$$('#sb [name=ep],#sb [name=total]').forEach(el=>{const w=el.closest('.f');if(w)w.style.display=isMv?'none':''})};
 function list(){const c=M[cur],q=(qs[cur]||'').toLowerCase(),ed=cur=='event'?curEd():null;let a=S[cur].filter(x=>c.fl(x,fl[cur])&&(!ed||x.ev==ed.name)&&(!c.k2||ft[cur]=='all'||x[c.k2]==ft[cur])&&String(c.q(x)).toLowerCase().includes(q));if(cur=='mood')a.sort((p,q)=>q.date.localeCompare(p.date));
  $('#list').className=c.g?'g':'l';$('#list').innerHTML=a.length?a.map(R[cur]).join(''):`<p class="em" style="grid-column:1/-1">${S[cur].length?'Tidak ada hasil. Coba kata kunci atau filter lain.':'Belum ada data. Tap + untuk menambah.'}</p>`}
-function draw(){$('#sum').innerHTML=cur=='book'?'':SM[cur]().map(s=>`<div class="sc"><span${[...String(s[0])].length>3?' style="font-size:11px;white-space:nowrap"':''}>${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('');$('#mood').innerHTML=cur=='mood'?moodUI():cur=='book'?bookUI():cur=='event'?edUI():'';if(cur=='mood')calDraw();list()}
+function draw(){$('#sum').innerHTML=cur=='book'?'':SM[cur]().map(s=>`<div class="sc"><span${[...String(s[0])].length>3?' style="font-size:11px;white-space:nowrap"':''}>${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('');$('#mood').innerHTML=cur=='mood'?moodUI():cur=='book'?bookUI():cur=='event'?edUI():'';$('#rek').innerHTML=cur=='anime'?recUI():'';if(cur=='mood'){calDraw();const ta=$('#mn');if(ta)fit(ta)}list()}
+const fit=el=>{el.style.height='auto';el.style.height=(el.scrollHeight+6)+'px';el.scrollTop=0};
+document.addEventListener('input',e=>{if(e.target.tagName=='TEXTAREA')fit(e.target)});
 const enter=()=>{const m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')};
 const HC={mood:['#6b8197','harian'],habit:['#5f8f74','rutinitas'],book:['#b58a6b','bacaan'],anime:['#b97c92','tontonan'],movie:['#8a7fb5','tontonan'],wish:['#a99a5e','impian'],event:['#5f7fa8','acara']};
 const fd=d=>String(d||'').slice(5).split('-').reverse().join('/');
@@ -350,9 +378,9 @@ function fld(f,v){const n=f.k,val=v==null?'':v;let h;
  else h=`<input name="${n}" type="${f.t||'text'}"${f.t=='number'?' inputmode="numeric" min="0"':''} value="${esc(val)}">`;
  return `<div class="f"><span>${f.l}</span>${h}</div>`}
 function form(m,id,pre){const c=M[m],x=id?S[m].find(a=>a.id==id):Object.assign({},c.df,pre);if(m=='mood'&&!x.date)x.date=ymd(new Date());if(m=='event'&&!x.ev)x.ev=curEd().name;if(m=='cf'&&!id){const l=S.cf[S.cf.length-1],n=l&&l.name.match(/\d+/);x.name='Comifuro '+(n?+n[0]+1:1)}ctx={m,id};
- pend={};fpOrig=Array.isArray(x.photos)?[...x.photos]:[];sheet((id?'Edit ':'Tambah ')+c.lb,c.form.filter(f=>f.k!='copy'||!id).map(f=>fld(f,x[f.k])).join('')+`<div class="ft"><button class="b2" data-x="${id?'cancel':'back'}">Batal</button><button class="b2 pr" data-x="save">Simpan</button></div>`);if($('#phg'))phGrid()}
+ pend={};fpOrig=Array.isArray(x.photos)?[...x.photos]:[];sheet((id?'Edit ':'Tambah ')+c.lb,c.form.filter(f=>f.k!='copy'||!id).map(f=>fld(f,x[f.k])).join('')+`<div class="ft"><button class="b2" data-x="${id?'cancel':'back'}">Batal</button><button class="b2 pr" data-x="save">Simpan</button></div>`);if($('#phg'))phGrid();if(m=='anime')mvToggle()}
 function detail(m,id){const x=S[m].find(a=>a.id==id);if(!x)return;ctx={m,id};const c=M[m],t=m=='mood'?dl(x.date):x[c.tk];
- const rows=c.form.filter(f=>!['img','rating','photos'].includes(f.t)&&f.k!=c.tk&&f.k!='status'&&f.k!='icon'&&x[f.k]!==''&&x[f.k]!=null&&x[f.k]!==0).map(f=>`<div class="r"><span>${f.l}</span><p>${esc(fv(f,x[f.k]))}</p></div>`).join('');
+ const rows=c.form.filter(f=>!['img','rating','photos'].includes(f.t)&&!(m=='anime'&&x.type=='Movie'&&['ep','total'].includes(f.k))&&f.k!=c.tk&&f.k!='status'&&f.k!='icon'&&x[f.k]!==''&&x[f.k]!=null&&x[f.k]!==0).map(f=>`<div class="r"><span>${f.l}</span><p>${esc(fv(f,x[f.k]))}</p></div>`).join('');
  sheet('Detail '+c.lb,`<div class="dh">${c.g?`<div class="pos">${pic(x)}</div>`:''}<div><h3>${esc(t)}</h3>${ST[m]?`<span class="chip">${lab(m,x.status)}</span>`:''}${x.rating?`<div class="stars">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</div>`:''}</div></div>${m=='habit'?hstat(x):''}${rows}${(x.photos||[]).length?`<div class="pg" id="dpg">${x.photos.map(i=>`<img data-p="${i}" alt="">`).join('')}</div>`:''}<div class="ft"><button class="b2" data-x="back">Kembali</button><button class="b2 pr" data-x="edit">Edit</button><button class="b2 dl" data-x="del">Hapus</button></div>`);$$('#dpg img').forEach(async im=>{im.src=await pGet(im.dataset.p)||''})}
 document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-ed]')){edSel=b.dataset.ed;return draw()}
@@ -360,6 +388,8 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-ed2]'))return detail('cf',b.dataset.ed2);
  if(b=t.closest('[data-go]'))return go(b.dataset.go);
  if(b=t.closest('[data-bk]'))return bkAct(b);
+ if(b=t.closest('[data-rk]'))return detail('anime',b.dataset.rk);
+ if(b=t.closest('[data-rkr]')){recSeed=Math.random();$('#rek').innerHTML=recUI();return}
  if(b=t.closest('.tab'))return b.dataset.k=='home'?home():go(b.dataset.k);
  if(b=t.closest('.c2')){ft[cur]=b.dataset.t;$$('.c2').forEach(c=>c.classList.toggle('on',c==b));return list()}
  if(b=t.closest('.c1')){fl[cur]=b.dataset.f;$$('.c1').forEach(c=>c.classList.toggle('on',c==b));return list()}
