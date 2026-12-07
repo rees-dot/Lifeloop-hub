@@ -280,3 +280,9 @@ textarea{line-height:1.5;padding:12px 14px;min-height:110px;overflow:hidden}
 /* v3: filter waktu diubah + urutan terakhir diubah (anime, movie, book) */
 .c3{text-align:left;white-space:nowrap}
 .c4{flex:none;white-space:nowrap}
+
+/* v4: tombol kosongkan tanggal */
+.dw{position:relative}
+.dw input{padding-right:58px}
+.dx{position:absolute;right:34px;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;border:2px solid var(--ink);border-radius:50%;background:var(--bg);color:var(--ink);font:700 12px/1 "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;cursor:pointer;display:grid;place-items:center}
+.dx:active{transform:translateY(-50%) scale(.92)}

@@ -154,6 +154,7 @@ function fld(f,v){const n=f.k,val=v==null?'':v;let h;
  else if(f.t=='number'&&f.r)h=`<div class="rpw"><span>Rp</span><input name="${n}" type="text" inputmode="numeric" data-rp="1" placeholder="0" value="${val?Number(val).toLocaleString('id-ID'):''}"></div>`;
  else if(f.t=='multi')h=`<div>${f.o.map(o=>`<button type="button" class="mo${(','+val+',').includes(','+o[0]+',')?' on':''}" data-mt="${esc(o[0])}">${esc(o[1])}</button>`).join(' ')}<input type="hidden" name="${n}" value="${esc(val)}"></div>`;
  else if(f.t=='photos')h=`<div class="up" style="display:grid"><div class="pg" id="phg"></div><label class="btn2" style="justify-self:start">+ Tambah foto<input type="file" id="phf" accept="image/*" multiple hidden></label><input type="hidden" name="photos" value="${esc(val)}"></div>`;
+ else if(f.t=='date')h=`<div class="dw"><input name="${n}" type="date" value="${esc(val)}"><button type="button" class="dx" data-clr="1" aria-label="Kosongkan tanggal">✕</button></div>`;
  else h=`<input name="${n}" type="${f.t||'text'}"${f.t=='number'?' inputmode="numeric" min="0"':''} value="${esc(val)}">`;
  return `<div class="f" data-k="${n}"><span>${f.l}</span>${h}</div>`}
 function form(m,id,pre){const c=M[m],x=id?S[m].find(a=>a.id==id):Object.assign({},c.df,pre);if(m=='mood'&&!x.date)x.date=ymd(new Date());if(m=='event'&&!x.ev)x.ev=curEd().name;if(m=='cf'&&!id){const l=S.cf[S.cf.length-1],n=l&&l.name.match(/\d+/);x.name='Comifuro '+(n?+n[0]+1:1)}ctx={m,id};
@@ -195,7 +196,8 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   save();return draw()}
  if(b=t.closest('#list .card'))detail(cur,b.dataset.id)});
 document.addEventListener('input',e=>{if(e.target.id=='q'){qs[cur]=e.target.value;list()}});
-$('#sb').addEventListener('click',e=>{const b=e.target.closest('[data-x],[data-r],[data-mt],[data-sg],[data-sw],[data-qs]');if(!b)return;const a=b.dataset.x;
+$('#sb').addEventListener('click',e=>{const b=e.target.closest('[data-x],[data-r],[data-mt],[data-sg],[data-sw],[data-qs],[data-clr]');if(!b)return;const a=b.dataset.x;
+if(b.dataset.clr!=null){b.parentNode.querySelector('input').value='';return}
 if(b.dataset.sw!=null){const w=b.parentNode,i=w.querySelector('input'),on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-checked',on);i.value=on?'1':'0';const p=nv('price'),s=$('#sb [name=saved]');if(on&&p&&s)s.value=p.toLocaleString('id-ID');updMini();return}
 if(b.dataset.qs!=null){const s=$('#sb [name=saved]'),p=nv('price'),all=b.dataset.qs=='all';if(all&&!p)return toast('Isi target harga dulu');const v=all?p:nv('saved')+ +b.dataset.qs,t=p?Math.min(p,v):v;if(s){s.value=t?t.toLocaleString('id-ID'):'';updMini()}return}
 if(b.dataset.sg!=null&&b.classList.contains('sg')){const w=b.parentNode,i=w.querySelector('input');i.value=b.dataset.sg;w.querySelectorAll('.sg').forEach(s=>s.classList.toggle('on',s==b));if(i.name=='type')mvToggle();return}
