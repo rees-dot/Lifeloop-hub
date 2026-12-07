@@ -213,3 +213,18 @@ textarea{line-height:1.5;padding:12px 14px;min-height:110px;overflow:hidden}
 .rkx{display:flex;align-items:center;gap:8px}
 .rfb{border:2px solid var(--ink);background:var(--cd);color:var(--tx);border-radius:99px;padding:6px 12px;font:600 12px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
 .rfb:active{transform:rotate(-20deg) scale(.92);background:var(--ink);color:#f4efe7}
+/* filter status + jenis dalam satu baris */
+#tools .ch{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 12px}
+#tools .ch::-webkit-scrollbar{display:none}
+#tools .ch::before{content:"";flex:none;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:var(--cd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2326323f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z'/%3E%3C/svg%3E") center/16px no-repeat;position:sticky;left:0;z-index:1}
+.dv{flex:none;width:2px;height:26px;background:var(--ink);opacity:.35;border-radius:2px;margin:0 2px}
+/* filter berbentuk dropdown */
+.fdd{display:flex;gap:10px;flex-wrap:wrap;padding:10px 0 12px;position:relative;z-index:7}
+.dd{position:relative}
+.ddb{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--cd);color:var(--tx);border-radius:99px;padding:8px 14px;font:600 12px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.ddb:active{transform:scale(.95)}.ddb .fic{width:15px;height:15px;flex:none}.ddb i{font-style:normal;font-size:10px;transition:transform .2s}
+.dd.open .ddb{background:var(--ink);color:#f4efe7}.dd.open .ddb i{transform:rotate(180deg)}
+.ddm{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:190px;flex-direction:column;gap:2px;padding:6px;background:var(--cd);border:2px solid var(--ink);border-radius:16px;box-shadow:var(--hard)}
+.dd.open .ddm{display:flex;animation:rise .22s cubic-bezier(.2,.8,.2,1)}
+.ddm .c1,.ddm .c2{flex:none;border:0;border-radius:10px;background:transparent;color:var(--tx);text-align:left;padding:10px 12px;white-space:nowrap;box-shadow:none;font-weight:500}
+.ddm .c1.on,.ddm .c2.on{background:var(--ink);color:#f4efe7}

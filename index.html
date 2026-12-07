@@ -1,13 +1,6 @@
 <!DOCTYPE html><html lang="id" data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ree’s tracker</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#8c9dad"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
-<style>
-/* filter status + jenis dalam satu baris */
-#tools .ch{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 12px}
-#tools .ch::-webkit-scrollbar{display:none}
-#tools .ch::before{content:"";flex:none;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:var(--cd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2326323f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z'/%3E%3C/svg%3E") center/16px no-repeat;position:sticky;left:0;z-index:1}
-.dv{flex:none;width:2px;height:26px;background:var(--ink);opacity:.35;border-radius:2px;margin:0 2px}
-</style>
 </head><body>
 <header class="hd"><h1>ree’s tracker</h1><p id="dt"></p><div class="bk"><button class="bk1" id="ex">💾 Cadangkan</button><button class="bk1" id="im">📥 Pulihkan</button></div></header>
 <nav class="tabs" id="tabs"></nav>
@@ -103,6 +96,7 @@ function bookUI(){const MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep
 <h3 class="shl">📚 Rak buku</h3>`}
 let recSeed=Math.random();
 const rh=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0);
+function ddSync(){$$('.dd').forEach(d=>{const on=d.querySelector('.on');if(on)d.querySelector('.ddb span').textContent=on.textContent.trim();d.classList.remove('open')})}
 function recUI(){const a=S.anime.filter(x=>x.status=='plan').sort((p,q)=>rh(p.id+recSeed)-rh(q.id+recSeed));return `<div class="rkh"><b>✨ Rekomendasi</b><span class="rkx"><span class="chip">${a.length} belum ditonton</span><button class="rfb" data-rkr="1" aria-label="Acak ulang rekomendasi">🔄 Acak</button></span></div>`+(a.length?`<div class="rkr">${a.map(x=>`<button class="rk" data-rk="${x.id}"><div class="rkp">${pic(x)}</div><b>${esc(x.title)}</b><small>${esc(x.type||'')}${x.total&&x.type!='Movie'?' · '+x.total+' ep':''}</small></button>`).join('')}</div>`:'<p class="em">Belum ada anime di daftar Plan to Watch.</p>')}
 function bkAct(b){const a=b.dataset.bk,gy=bkGy();
  if(a=='mon'){bkM=+b.dataset.v;return draw()}
@@ -132,7 +126,8 @@ addEventListener('popstate',()=>{shut();home()});
 $('#back').onclick=()=>{try{if(history.state==='t')return history.back()}catch(e){}shut();home()};
 function go(k){document.body.classList.remove('hm');try{if(history.state!=='t')history.pushState('t','')}catch(e){}cur=k;document.body.dataset.t=k;$('#bkt').textContent=M[k].tab+' tracker';const c=M[k],r=document.documentElement.style;r.setProperty('--m',c.c);r.setProperty('--ms',c.s);
  $$('.tab').forEach(t=>{const on=t.dataset.k==k;t.classList.toggle('on',on);if(on)t.scrollIntoView({inline:'center',block:'nearest'})});
- $('#tools').innerHTML=`<input class="sb2" id="q" type="search" placeholder="${c.ph}" value="${esc(qs[k]||'')}" aria-label="Cari"><div class="ch">${c.ch.map(a=>`<button class="c1${fl[k]==a[0]?' on':''}" data-f="${a[0]}">${esc(a[1])}</button>`).join('')}${c.ch2?`<span class="dv"></span>${c.ch2.map(a=>`<button class="c2${ft[k]==a[0]?' on':''}" data-t="${esc(a[0])}">${esc(a[1])}</button>`).join('')}`:''}</div>`;draw();scrollTo(0,0);enter()}
+ const ico='<svg class="fic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z"/></svg>',sel=(arr,v)=>(arr.find(a=>a[0]==v)||arr[0])[1];
+ $('#tools').innerHTML=`<input class="sb2" id="q" type="search" placeholder="${c.ph}" value="${esc(qs[k]||'')}" aria-label="Cari"><div class="fdd"><div class="dd"><button class="ddb" aria-label="Filter status">${ico}<span>${esc(sel(c.ch,fl[k]))}</span><i>▾</i></button><div class="ddm">${c.ch.map(a=>`<button class="c1${fl[k]==a[0]?' on':''}" data-f="${a[0]}">${esc(a[1])}</button>`).join('')}</div></div>${c.ch2?`<div class="dd"><button class="ddb" aria-label="Filter jenis">${ico}<span>${esc(sel(c.ch2,ft[k]))}</span><i>▾</i></button><div class="ddm">${c.ch2.map(a=>`<button class="c2${ft[k]==a[0]?' on':''}" data-t="${esc(a[0])}">${esc(a[1])}</button>`).join('')}</div></div>`:''}</div>`;draw();scrollTo(0,0);enter()}
 const idb=new Promise(r=>{try{const q=indexedDB.open('lifeloop-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const tx=async(m,f)=>{const d=await idb;if(!d)return null;return new Promise(r=>{const t=d.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>r(q&&q.result);t.onerror=()=>r(null)})};
 const pPut=(k,v)=>tx('readwrite',s=>s.put(v,k)),pGet=k=>tx('readonly',s=>s.get(k)),pDel=k=>tx('readwrite',s=>s.delete(k));
@@ -158,6 +153,8 @@ function detail(m,id){const x=S[m].find(a=>a.id==id);if(!x)return;ctx={m,id};con
  const rows=c.form.filter(f=>!['img','rating','photos'].includes(f.t)&&!(m=='anime'&&x.type=='Movie'&&['ep','total'].includes(f.k))&&f.k!=c.tk&&f.k!='status'&&f.k!='icon'&&x[f.k]!==''&&x[f.k]!=null&&x[f.k]!==0).map(f=>`<div class="r"><span>${f.l}</span><p>${esc(fv(f,x[f.k]))}</p></div>`).join('');
  sheet('Detail '+c.lb,`<div class="dh">${c.g?`<div class="pos">${pic(x)}</div>`:''}<div><h3>${esc(t)}</h3>${ST[m]?`<span class="chip">${lab(m,x.status)}</span>`:''}${x.rating?`<div class="stars">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</div>`:''}</div></div>${m=='habit'?hstat(x):''}${rows}${(x.photos||[]).length?`<div class="pg" id="dpg">${x.photos.map(i=>`<img data-p="${i}" alt="">`).join('')}</div>`:''}<div class="ft"><button class="b2" data-x="back">Kembali</button><button class="b2 pr" data-x="edit">Edit</button><button class="b2 dl" data-x="del">Hapus</button></div>`);$$('#dpg img').forEach(async im=>{im.src=await pGet(im.dataset.p)||''})}
 document.addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('.ddb')){const d=b.closest('.dd'),was=d.classList.contains('open');$$('.dd').forEach(x=>x.classList.remove('open'));if(!was)d.classList.add('open');return}
+ if(!t.closest('.dd'))$$('.dd.open').forEach(x=>x.classList.remove('open'));
  if(b=t.closest('[data-ed]')){edSel=b.dataset.ed;return draw()}
  if(t.closest('[data-nw]'))return form('cf');
  if(b=t.closest('[data-ed2]'))return detail('cf',b.dataset.ed2);
@@ -166,8 +163,8 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-rk]'))return detail('anime',b.dataset.rk);
  if(b=t.closest('[data-rkr]')){recSeed=Math.random();$('#rek').innerHTML=recUI();return}
  if(b=t.closest('.tab'))return b.dataset.k=='home'?home():go(b.dataset.k);
- if(b=t.closest('.c2')){ft[cur]=b.dataset.t;$$('.c2').forEach(c=>c.classList.toggle('on',c==b));return list()}
- if(b=t.closest('.c1')){fl[cur]=b.dataset.f;$$('.c1').forEach(c=>c.classList.toggle('on',c==b));return list()}
+ if(b=t.closest('.c2')){ft[cur]=b.dataset.t;$$('.c2').forEach(c=>c.classList.toggle('on',c==b));ddSync();return list()}
+ if(b=t.closest('.c1')){fl[cur]=b.dataset.f;$$('.c1').forEach(c=>c.classList.toggle('on',c==b));ddSync();return list()}
  if(t.closest('#fab'))return form(cur);
  if(b=t.closest('.mb')){mSel=b.dataset.m;return $$('.mb').forEach(c=>c.classList.toggle('on',c==b))}
  if(t.closest('#ms'))return moodSave();
