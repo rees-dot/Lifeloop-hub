@@ -228,3 +228,51 @@ textarea{line-height:1.5;padding:12px 14px;min-height:110px;overflow:hidden}
 .dd.open .ddm{display:flex;animation:rise .22s cubic-bezier(.2,.8,.2,1)}
 .ddm .c1,.ddm .c2{flex:none;border:0;border-radius:10px;background:transparent;color:var(--tx);text-align:left;padding:10px 12px;white-space:nowrap;box-shadow:none;font-weight:500}
 .ddm .c1.on,.ddm .c2.on{background:var(--ink);color:#f4efe7}
+/* form bottom sheet: grid, pills, input berdimensi, Rp */
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.fg>.f{grid-column:1/-1}
+.fg>.f[data-k=price],.fg>.f[data-k=saved],.fg>.f[data-k=budget],.fg>.f[data-k=year],.fg>.f[data-k=start],.fg>.f[data-k=end],.fg>.f[data-k=ep],.fg>.f[data-k=total]{grid-column:auto}
+.f>span{font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-weight:700;color:var(--mu)}
+.f input:not([type=hidden]),.f select,.f textarea{border:2px solid var(--ink);border-color:color-mix(in srgb,var(--ink) 38%,transparent);background:var(--bg);border-radius:14px;padding:11px 12px;box-shadow:inset 0 3px 0 rgba(38,50,63,.08);transition:box-shadow .2s,transform .2s}
+.f input:not([type=hidden]):focus,.f textarea:focus,.f select:focus{outline:none;background:#fffef9;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.rpw{display:flex;align-items:stretch;border:2px solid var(--ink);border-color:color-mix(in srgb,var(--ink) 38%,transparent);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:inset 0 3px 0 rgba(38,50,63,.08);transition:box-shadow .2s,transform .2s}
+.rpw:focus-within{background:#fffef9;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.rpw>span{display:grid;place-items:center;padding:0 10px;background:var(--ink);color:#f4efe7;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none}
+.f .rpw input{border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:transparent;min-width:0;flex:1}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.sg{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:transparent;color:var(--tx);border-radius:99px;padding:8px 14px;font:600 12px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s}
+.sg:active{transform:scale(.94)}
+.sg.on{background:var(--ink);color:#f4efe7;box-shadow:2px 2px 0 var(--sb)}
+.seg.pri .sg::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dc,#8c9dad);border:1.5px solid currentColor}
+.sg[data-v=Tinggi]{--dc:#c0566b}.sg[data-v=Sedang]{--dc:#d4a24c}.sg[data-v=Rendah]{--dc:#6f9a82}
+.mini{grid-column:1/-1;margin:-4px 0 14px}.mini .bar{height:10px}.mini small{display:block;margin-top:6px;font-size:11px;color:var(--mu)}
+
+/* v2: form bottom sheet lebih ringkas dan interaktif (tanpa warna baru) */
+.f{min-width:0;grid-template-columns:minmax(0,1fr)}
+.sec{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:12px;font-weight:700;color:var(--ink)}
+.sec::after{content:"";flex:1;border-top:2px dashed var(--ln)}
+.fg>.f[data-k=title] input{font-size:16px;font-weight:700}
+#sb textarea{min-height:64px}
+.f[data-k=cat] .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 3px 6px}
+.f[data-k=cat] .seg::-webkit-scrollbar{display:none}
+.f[data-k=cat] .sg{flex:none}
+.seg.pri{flex-wrap:nowrap;gap:0;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
+.seg.pri .sg{flex:1;justify-content:center;border:0;border-radius:0;border-right:2px solid var(--ink);padding:9px 6px}
+.seg.pri .sg:last-of-type{border-right:0}
+.seg.pri .sg.on{box-shadow:none}
+.f[data-k=bought]>span{display:none}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:2px solid var(--ink);border-color:color-mix(in srgb,var(--ink) 38%,transparent);border-radius:14px;background:var(--bg)}
+.swr b{font-size:13px}
+.sw{position:relative;flex:none;width:48px;height:28px;padding:0;border:2px solid var(--ink);border-radius:99px;background:transparent;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s}
+.sw.on{background:var(--ink)}
+.sw.on::after{transform:translateX(20px);background:var(--cd)}
+.qc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+.qc button{border:2px solid var(--ink);background:transparent;color:var(--tx);border-radius:99px;padding:5px 11px;font:600 11px "Roboto Mono",ui-monospace,Menlo,Consolas,monospace;transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .2s,color .2s}
+.qc button:active{background:var(--ink);color:#f4efe7;transform:scale(.94)}
+.qc .all{background:var(--ink);color:#f4efe7}
+.mini .bar{position:relative}
+.mini .bar i{background:repeating-linear-gradient(135deg,var(--ink) 0 5px,color-mix(in srgb,var(--ink) 78%,transparent) 5px 10px);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.mini .bar.tk::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),color-mix(in srgb,var(--ink) 45%,transparent) calc(25% - 2px) 25%)}
+.f input[inputmode=numeric]{font-variant-numeric:tabular-nums;text-align:right}
+.ft{position:sticky;bottom:0;z-index:2;background:var(--cd);padding:12px 0 2px;margin-top:8px;border-top:2px dashed var(--ln)}
