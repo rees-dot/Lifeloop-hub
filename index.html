@@ -1,6 +1,13 @@
 <!DOCTYPE html><html lang="id" data-theme="light"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ree’s tracker</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#8c9dad"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<style>
+/* filter status + jenis dalam satu baris */
+#tools .ch{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 12px}
+#tools .ch::-webkit-scrollbar{display:none}
+#tools .ch::before{content:"";flex:none;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:var(--cd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2326323f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z'/%3E%3C/svg%3E") center/16px no-repeat;position:sticky;left:0;z-index:1}
+.dv{flex:none;width:2px;height:26px;background:var(--ink);opacity:.35;border-radius:2px;margin:0 2px}
+</style>
 </head><body>
 <header class="hd"><h1>ree’s tracker</h1><p id="dt"></p><div class="bk"><button class="bk1" id="ex">💾 Cadangkan</button><button class="bk1" id="im">📥 Pulihkan</button></div></header>
 <nav class="tabs" id="tabs"></nav>
@@ -125,7 +132,7 @@ addEventListener('popstate',()=>{shut();home()});
 $('#back').onclick=()=>{try{if(history.state==='t')return history.back()}catch(e){}shut();home()};
 function go(k){document.body.classList.remove('hm');try{if(history.state!=='t')history.pushState('t','')}catch(e){}cur=k;document.body.dataset.t=k;$('#bkt').textContent=M[k].tab+' tracker';const c=M[k],r=document.documentElement.style;r.setProperty('--m',c.c);r.setProperty('--ms',c.s);
  $$('.tab').forEach(t=>{const on=t.dataset.k==k;t.classList.toggle('on',on);if(on)t.scrollIntoView({inline:'center',block:'nearest'})});
- $('#tools').innerHTML=`<input class="sb2" id="q" type="search" placeholder="${c.ph}" value="${esc(qs[k]||'')}" aria-label="Cari"><div class="ch">${c.ch.map(a=>`<button class="c1${fl[k]==a[0]?' on':''}" data-f="${a[0]}">${esc(a[1])}</button>`).join('')}</div>${c.ch2?`<div class="ch" style="padding-top:0">${c.ch2.map(a=>`<button class="c2${ft[k]==a[0]?' on':''}" data-t="${esc(a[0])}">${esc(a[1])}</button>`).join('')}</div>`:''}`;draw();scrollTo(0,0);enter()}
+ $('#tools').innerHTML=`<input class="sb2" id="q" type="search" placeholder="${c.ph}" value="${esc(qs[k]||'')}" aria-label="Cari"><div class="ch">${c.ch.map(a=>`<button class="c1${fl[k]==a[0]?' on':''}" data-f="${a[0]}">${esc(a[1])}</button>`).join('')}${c.ch2?`<span class="dv"></span>${c.ch2.map(a=>`<button class="c2${ft[k]==a[0]?' on':''}" data-t="${esc(a[0])}">${esc(a[1])}</button>`).join('')}`:''}</div>`;draw();scrollTo(0,0);enter()}
 const idb=new Promise(r=>{try{const q=indexedDB.open('lifeloop-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const tx=async(m,f)=>{const d=await idb;if(!d)return null;return new Promise(r=>{const t=d.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>r(q&&q.result);t.onerror=()=>r(null)})};
 const pPut=(k,v)=>tx('readwrite',s=>s.put(v,k)),pGet=k=>tx('readonly',s=>s.get(k)),pDel=k=>tx('readwrite',s=>s.delete(k));
