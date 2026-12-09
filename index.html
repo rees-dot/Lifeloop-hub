@@ -99,6 +99,7 @@ let recSeed=Math.random();
 const rh=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,0);
 function ddSync(){$$('.dd').forEach(d=>{const on=d.querySelector('.on');if(on)d.querySelector('.ddb span').textContent=on.textContent.trim();d.classList.remove('open')})}
 function recUI(){const a=S.anime.filter(x=>x.status=='plan').sort((p,q)=>rh(p.id+recSeed)-rh(q.id+recSeed));return `<div class="rkh"><b>✨ Rekomendasi</b><span class="rkx"><span class="chip">${a.length} belum ditonton</span><button class="rfb" data-rkr="1" aria-label="Acak ulang rekomendasi">🔄 Acak</button></span></div>`+(a.length?`<div class="rkr">${a.map(x=>`<button class="rk" data-rk="${x.id}"><div class="rkp">${pic(x)}</div><b>${esc(x.title)}</b><small>${esc(x.type||'')}${x.total&&x.type!='Movie'?' · '+x.total+' ep':''}</small></button>`).join('')}</div>`:'<p class="em">Belum ada anime di daftar Plan to Watch.</p>')}
+function recBkUI(){const a=S.book.filter(x=>x.status=='plan').sort((p,q)=>rh(p.id+recSeed)-rh(q.id+recSeed));return `<div class="rkh"><b>✨ Rekomendasi</b><span class="rkx"><span class="chip">${a.length} belum dibaca</span><button class="rfb" data-rkr="1" aria-label="Acak ulang rekomendasi">🔄 Acak</button></span></div>`+(a.length?`<div class="rkr">${a.map(x=>`<button class="rk" data-rk="${x.id}" data-rkm="book"><div class="rkp">${pic(x)}</div><b>${esc(x.title)}</b><small>${esc(x.author||x.type||'')}${x.total?' · '+x.total+' hal':''}</small></button>`).join('')}</div>`:'<p class="em">Belum ada buku di daftar Ingin dibaca.</p>')}
 function bkAct(b){const a=b.dataset.bk,gy=bkGy();
  if(a=='mon'){bkM=+b.dataset.v;return draw()}
  if(a=='goal'){ctx=null;sheet('Target baca '+gy,`<div class="f"><span>Jumlah buku target tahun ${gy}</span><input id="bkg" type="number" inputmode="numeric" min="0" value="${+(S.goal||{})[gy]||''}"></div><div class="ft"><button class="b2" data-x="back">Batal</button><button class="b2 pr" id="bkk">Simpan</button></div>`);return $('#bkk').onclick=()=>{S.goal=S.goal||{};S.goal[gy]=+$('#bkg').value||0;save();shut();draw();toast('Target disimpan')}}
@@ -115,7 +116,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.datase
 const mvToggle=()=>{const mv=$('#sb [name=type]');const isMv=!!mv&&mv.value=='Movie';$$('#sb [name=ep],#sb [name=total]').forEach(el=>{const w=el.closest('.f');if(w)w.style.display=isMv?'none':''})};
 function list(){const c=M[cur],q=(qs[cur]||'').toLowerCase(),ed=cur=='event'?curEd():null;let a=S[cur].filter(x=>c.fl(x,fl[cur])&&(!ed||x.ev==ed.name)&&(!c.k2||ft[cur]=='all'||x[c.k2]==ft[cur])&&String(c.q(x)).toLowerCase().includes(q));if(cur=='mood')a.sort((p,q)=>q.date.localeCompare(p.date));if(RT.includes(cur)){if(ru[cur]!='all'){const lim=Date.now()-(+ru[cur])*864e5;a=a.filter(x=>(x.updatedAt||0)>=lim)}if(rsrt[cur])a.sort((p,q)=>(q.updatedAt||0)-(p.updatedAt||0))}
  $('#list').className=c.g?'g':'l';$('#list').innerHTML=a.length?a.map(R[cur]).join(''):`<p class="em" style="grid-column:1/-1">${S[cur].length?'Tidak ada hasil. Coba kata kunci atau filter lain.':'Belum ada data. Tap + untuk menambah.'}</p>`}
-function draw(){$('#sum').innerHTML=cur=='book'?'':SM[cur]().map(s=>`<div class="sc"><span${[...String(s[0])].length>3?' style="font-size:11px;white-space:nowrap"':''}>${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('');$('#mood').innerHTML=cur=='mood'?moodUI():cur=='book'?bookUI():cur=='event'?edUI():'';$('#rek').innerHTML=cur=='anime'?recUI():'';if(cur=='mood'){calDraw();const ta=$('#mn');if(ta)fit(ta)}list()}
+function draw(){$('#sum').innerHTML=cur=='book'?'':SM[cur]().map(s=>`<div class="sc"><span${[...String(s[0])].length>3?' style="font-size:11px;white-space:nowrap"':''}>${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('');$('#mood').innerHTML=cur=='mood'?moodUI():cur=='book'?bookUI():cur=='event'?edUI():'';$('#rek').innerHTML=cur=='anime'?recUI():cur=='book'?recBkUI():'';if(cur=='mood'){calDraw();const ta=$('#mn');if(ta)fit(ta)}list()}
 const fit=el=>{el.style.height='auto';el.style.height=(el.scrollHeight+6)+'px';el.scrollTop=0};
 document.addEventListener('input',e=>{if(e.target.tagName=='TEXTAREA')fit(e.target)});
 const enter=()=>{const m=$('main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')};
@@ -170,8 +171,8 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-ed2]'))return detail('cf',b.dataset.ed2);
  if(b=t.closest('[data-go]'))return go(b.dataset.go);
  if(b=t.closest('[data-bk]'))return bkAct(b);
- if(b=t.closest('[data-rk]'))return detail('anime',b.dataset.rk);
- if(b=t.closest('[data-rkr]')){recSeed=Math.random();$('#rek').innerHTML=recUI();return}
+ if(b=t.closest('[data-rk]'))return detail(b.dataset.rkm||'anime',b.dataset.rk);
+ if(b=t.closest('[data-rkr]')){recSeed=Math.random();$('#rek').innerHTML=cur=='book'?recBkUI():recUI();return}
  if(b=t.closest('.tab'))return b.dataset.k=='home'?home():go(b.dataset.k);
  if(b=t.closest('.c3')){ru[cur]=b.dataset.u;$$('.c3').forEach(c=>c.classList.toggle('on',c==b));ddSync();return list()}
  if(b=t.closest('.c4')){rsrt[cur]=rsrt[cur]?0:1;b.classList.toggle('on',!!rsrt[cur]);return list()}
