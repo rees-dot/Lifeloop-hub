@@ -299,3 +299,13 @@ textarea{line-height:1.5;padding:12px 14px;min-height:110px;overflow:hidden}
 .hrow em:first-child{flex:none;width:100%;font-weight:600}
 .hrow em:last-child{flex:none;color:var(--mu);font-size:10.5px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
 .hdue{margin-bottom:-2px}
+/* v6: kartu terakhir menyesuaikan jumlah kolom; status rata kiri */
+.hg>.hcard:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:640px){.hg>.hcard:last-child:nth-child(odd){grid-column:span 2}}
+@media(min-width:1000px){.hg>.hcard:last-child:nth-child(odd){grid-column:1/-1}}
+.hrow{align-items:stretch;text-align:left}
+.hrow em{width:100%;text-align:left}
+.hrow em:last-child{text-align:left;align-self:stretch}
+/* v7: dashboard 1 kolom, setiap kartu full width */
+.hg{grid-template-columns:minmax(0,1fr)}
+.hg>.hcard,.hg>.hcard:last-child:nth-child(odd){grid-column:1/-1}
