@@ -320,3 +320,6 @@ textarea{line-height:1.5;padding:12px 14px;min-height:110px;overflow:hidden}
 .hrow em:first-child{font-size:14px}
 .hrow em:last-child{font-size:12px}
 .hdue{font-size:12px}
+
+/* v9: wish list hanya 2 ringkasan, dirapatkan */
+#sum.two{grid-template-columns:repeat(2,minmax(150px,max-content));justify-content:start}
